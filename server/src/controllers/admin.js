@@ -201,7 +201,7 @@ export async function createOrder(req, res) {
   const images = await saveImages(req.files, 'orders');
   let order;
   try {
-    order = await Order.create({ ...d, images, customer: c._id, measurements: await measurementSnapshot(c._id), paymentStatus: paymentStatus(d.totalCost, 0), orderNumber: await M.nextNumber('GC-ORD') });
+    order = await M.createNumbered(Order, 'orderNumber', 'GC-ORD', { ...d, images, customer: c._id, measurements: await measurementSnapshot(c._id), paymentStatus: paymentStatus(d.totalCost, 0) });
     await ProductionUpdate.create({ order: order._id, stage: order.stage, note: 'Order created', by: req.user._id });
   } catch (e) { await removeImages(images); throw e; }
   await audit(req, 'order.create', 'Order', order._id, `Created ${order.orderNumber} for ${c.fullName}`);

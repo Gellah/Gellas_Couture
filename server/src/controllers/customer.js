@@ -4,7 +4,7 @@ import { saveImages, removeImages } from '../services/storage.js';
 import { notifyAdmins, notifyCustomer } from '../services/notify.js';
 import { saveMeasurements } from '../services/measurements.js';
 import { measurementSnapshot } from '../services/orders.js';
-import { nextNumber } from '../models/index.js';
+import { createNumbered } from '../models/index.js';
 import { bookSlot, releaseSlot } from '../services/appointments.js';
 
 export async function dashboard(req, res) {
@@ -68,7 +68,7 @@ export async function createOrder(req, res) {
   const images = await saveImages(req.files, 'orders');
   let order;
   try {
-    order = await Order.create({ ...req.body, images, measurements, customer: req.customer._id, orderNumber: await nextNumber('GC-ORD') });
+    order = await createNumbered(Order, 'orderNumber', 'GC-ORD', { ...req.body, images, measurements, customer: req.customer._id });
     await ProductionUpdate.create({ order: order._id, stage: order.stage, note: 'Order placed', by: req.user._id });
   } catch (e) { await removeImages(images); throw e; }
   await notifyAdmins('orders', { type: 'new_order', title: 'New clothing order', message: `${req.customer.fullName} placed ${order.orderNumber}: ${order.title}`, link: `/admin/orders/${order._id}` });

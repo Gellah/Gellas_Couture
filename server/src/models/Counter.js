@@ -8,4 +8,19 @@ export async function nextNumber(prefix) {
     { _id: `${prefix}-${year}` }, { $inc: { seq: 1 } }, { returnDocument: 'after', upsert: true });
   return `${prefix}-${year}-${String(c.seq).padStart(4, '0')}`;
 }
+// Create a numbered document. If the counter has fallen behind the numbers already in use
+// (duplicate key), move the counter past the highest existing number and try again.
+export async function createNumbered(Model, field, prefix, data, tries = 6) {
+  for (let i = 0; i < tries; i++) {
+    const number = await nextNumber(prefix);
+    try { return await Model.create({ ...data, [field]: number }); }
+    catch (e) {
+      if (e.code !== 11000 || (e.keyPattern && !e.keyPattern[field]) || i === tries - 1) throw e;
+      const year = new Date().getFullYear();
+      const top = await Model.find({ [field]: new RegExp(`^${prefix}-${year}-`) }).sort({ [field]: -1 }).limit(1).select(field);
+      const seq = parseInt(String(top[0]?.[field] || '').split('-').pop(), 10);
+      if (seq > 0) await Counter.updateOne({ _id: `${prefix}-${year}` }, { $max: { seq } });
+    }
+  }
+}
 export { Counter };
