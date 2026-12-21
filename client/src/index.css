@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #0b0a09;
+  --color-coal: #141211;
+  --color-char: #1d1a18;
+  --color-line: #2e2a26;
+  --color-gold: #c9a96e;
+  --color-gold-light: #dfc591;
+  --color-ivory: #efe9dd;
+  --color-mute: #a39a8c;
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Jost", system-ui, sans-serif;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  :root { color-scheme: dark; }
+  body { @apply bg-ink font-sans font-light text-ivory antialiased; }
+  h1, h2, h3 { @apply font-display font-medium; }
+  ::selection { background: #c9a96e40; }
+  button:not(:disabled) { cursor: pointer; }
+  :focus-visible { outline: 1px solid #c9a96e; outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm tracking-wide transition duration-300 disabled:opacity-40 disabled:cursor-not-allowed;
+}
+@utility btn-gold {
+  @apply btn bg-gold text-ink font-normal hover:bg-gold-light;
+}
+@utility btn-line {
+  @apply btn border border-line text-ivory hover:border-gold hover:text-gold;
+}
+@utility btn-danger {
+  @apply btn border border-red-900/70 text-red-300 hover:bg-red-950;
+}
+@utility btn-sm {
+  @apply !px-3.5 !py-1.5 !text-xs;
+}
+@utility card {
+  @apply rounded-2xl border border-line bg-coal p-5 sm:p-6;
+}
+@utility input {
+  @apply w-full rounded-xl border border-line bg-ink px-4 py-2.5 text-base sm:text-sm text-ivory placeholder:text-mute/60 outline-none transition focus:border-gold;
+}
+@utility label {
+  @apply mb-1.5 block text-xs uppercase tracking-[0.16em] text-mute;
+}
+@utility eyebrow {
+  @apply text-xs uppercase tracking-[0.28em] text-gold;
+}
+@utility link {
+  @apply text-gold underline-offset-4 hover:underline;
+}
+
+/* Light theme: the same colour names, remapped. Every component picks this up automatically. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --color-ink: #f7f3ec;
+  --color-coal: #ffffff;
+  --color-char: #efe8dc;
+  --color-line: #ddd3c2;
+  --color-gold: #7a5c1c;
+  --color-gold-light: #946f22;
+  --color-ivory: #1d1a17;
+  --color-mute: #655d51;
+  /* status colours (badges, alerts) re-tuned for a light background */
+  --color-red-200: #912018; --color-red-300: #b42318; --color-red-900: #f2b8b8; --color-red-950: #fdecec;
+  --color-emerald-300: #0b6b46; --color-emerald-900: #a6dfc0; --color-emerald-950: #e3f6ec;
+  --color-amber-200: #7a4f00; --color-amber-300: #8a5a00; --color-amber-900: #ecc77a; --color-amber-950: #fdf1d8;
+}
+html.theme-fade, html.theme-fade * { transition: background-color .3s ease, border-color .3s ease, color .3s ease !important; }
+@media (prefers-reduced-motion: reduce) { html.theme-fade, html.theme-fade * { transition: none !important; } }
