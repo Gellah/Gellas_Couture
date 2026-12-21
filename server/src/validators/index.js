@@ -1,11 +1,13 @@
 import { z } from 'zod';
 import * as C from '../config/constants.js';
 
+// Zod 4: a custom message for a missing value
+const missing = (msg) => ({ error: (i) => (i.input === undefined ? msg : undefined) });
 const str = (max = 500) => z.string().trim().max(max);
-const req = (label, max = 200) => z.string({ required_error: `${label} is required` }).trim().min(1, `${label} is required`).max(max);
-const email = z.string({ required_error: 'Email is required' }).trim().toLowerCase().email('Enter a valid email address');
-const phone = z.string({ required_error: 'Phone number is required' }).trim().regex(/^\+?[\d\s()-]{7,20}$/, 'Enter a valid phone number');
-const password = z.string({ required_error: 'Password is required' }).min(8, 'Password must be at least 8 characters').max(72);
+const req = (label, max = 200) => z.string(missing(`${label} is required`)).trim().min(1, `${label} is required`).max(max);
+const email = z.string(missing('Email is required')).trim().toLowerCase().email('Enter a valid email address');
+const phone = z.string(missing('Phone number is required')).trim().regex(/^\+?[\d\s()-]{7,20}$/, 'Enter a valid phone number');
+const password = z.string(missing('Password is required')).min(8, 'Password must be at least 8 characters').max(72);
 const objectId = z.string().regex(/^[a-f\d]{24}$/i, 'Invalid id');
 const date = z.coerce.date();
 const optDate = z.preprocess((v) => (v === '' || v === null ? undefined : v), date.optional());
@@ -31,7 +33,7 @@ export const setActive = z.object({ isActive: z.boolean() });
 export const measurement = z.object({
   category: z.enum(C.CATEGORIES),
   unit: z.enum(['in', 'cm']),
-  values: z.record(z.coerce.number().positive('Measurements must be greater than 0').max(500)),
+  values: z.record(z.string(), z.coerce.number().positive('Measurements must be greater than 0').max(500)),
   other: str(2000).optional(),
   takenAt: optDate,
 }).superRefine((d, ctx) => {
@@ -69,7 +71,7 @@ export const production = z.object({
 });
 export const track = z.object({ orderNumber: req('Order ID', 40), contact: req('Email or phone number') });
 
-export const payOnline = z.object({ amount: z.coerce.number({ invalid_type_error: 'Enter an amount' }).min(100, 'The minimum online payment is ₦100').max(100000000) });
+export const payOnline = z.object({ amount: z.coerce.number({ error: 'Enter an amount' }).min(100, 'The minimum online payment is ₦100').max(100000000) });
 export const createPayment = z.object({
   order: req('Order'), amount: z.coerce.number().positive('Amount must be greater than 0'),
   method: z.enum(C.PAYMENT_METHODS), type: z.enum(C.PAYMENT_TYPES),

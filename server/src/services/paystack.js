@@ -45,7 +45,7 @@ export async function settle(reference, tx) {
   if (!payment) return { payment: null, outcome: 'unknown' };
   if (payment.status !== 'pending') return { payment, outcome: payment.status };
   if (tx.status === 'failed') {
-    const p = await Payment.findOneAndUpdate({ _id: payment._id, status: 'pending' }, { status: 'rejected', providerData: { reason: tx.gateway_response || 'failed' } }, { new: true });
+    const p = await Payment.findOneAndUpdate({ _id: payment._id, status: 'pending' }, { status: 'rejected', providerData: { reason: tx.gateway_response || 'failed' } }, { returnDocument: 'after' });
     return { payment: p || payment, outcome: 'failed' };
   }
   if (tx.status !== 'success') return { payment, outcome: 'pending' };
@@ -56,7 +56,7 @@ export async function settle(reference, tx) {
     return { payment, outcome: 'mismatch' };
   }
   const done = await Payment.findOneAndUpdate({ _id: payment._id, status: 'pending' },
-    { status: 'verified', verifiedAt: new Date(), paidAt: tx.paid_at ? new Date(tx.paid_at) : new Date(), providerData: { channel: tx.channel, gatewayResponse: tx.gateway_response } }, { new: true });
+    { status: 'verified', verifiedAt: new Date(), paidAt: tx.paid_at ? new Date(tx.paid_at) : new Date(), providerData: { channel: tx.channel, gatewayResponse: tx.gateway_response } }, { returnDocument: 'after' });
   if (!done) return { payment: await Payment.findById(payment._id), outcome: 'verified' }; // someone else settled it first
   const order = await recalcPayments(await Order.findById(done.order));
   await notifyCustomer(done.customer, { type: 'payment_update', title: 'Payment received', message: `Thank you. We received your payment of ₦${done.amount.toLocaleString('en-NG')} for ${order.orderNumber}.`, link: `/dashboard/orders/${order._id}` });

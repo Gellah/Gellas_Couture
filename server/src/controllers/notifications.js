@@ -8,7 +8,7 @@ export async function list(req, res) {
   res.json({ success: true, ...page, unread });
 }
 export async function markRead(req, res) {
-  const n = await Notification.findOneAndUpdate({ _id: req.params.id, user: req.user._id }, { read: true }, { new: true });
+  const n = await Notification.findOneAndUpdate({ _id: req.params.id, user: req.user._id }, { read: true }, { returnDocument: 'after' });
   if (!n) throw notFound('Notification');
   res.json({ success: true, notification: n });
 }

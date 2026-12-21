@@ -7,5 +7,5 @@ export async function saveMeasurements(customer, data, user) {
   return Measurement.findOneAndUpdate(
     { customer: customer._id },
     { $set: { ...snapshot, verified: false, currentVersion: version._id }, $unset: { verifiedAt: 1, verifiedBy: 1 } },
-    { new: true, upsert: true });
+    { returnDocument: 'after', upsert: true });
 }

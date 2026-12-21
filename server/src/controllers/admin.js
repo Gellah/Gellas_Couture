@@ -164,7 +164,7 @@ export async function measurementHistory(req, res) {
 export async function verifyMeasurements(req, res) {
   const c = await findCustomer(req.params.id);
   const now = new Date();
-  const measurement = await Measurement.findOneAndUpdate({ customer: c._id }, { verified: true, verifiedAt: now, verifiedBy: req.user._id }, { new: true });
+  const measurement = await Measurement.findOneAndUpdate({ customer: c._id }, { verified: true, verifiedAt: now, verifiedBy: req.user._id }, { returnDocument: 'after' });
   if (!measurement) throw notFound('Measurements');
   await MeasurementHistory.updateOne({ _id: measurement.currentVersion }, { verified: true, verifiedAt: now });
   await audit(req, 'measurement.verify', 'Customer', c._id, `Verified measurements for ${c.fullName}`);
@@ -294,7 +294,7 @@ export async function verifyPayment(req, res) {
   const order = await recalcPayments(await findOrder(String(existing.order)));
   if (order.status === 'cancelled') throw conflict('This order has been cancelled');
   if (order.amountPaid + existing.amount > order.totalCost + 0.001) throw bad(`This payment exceeds the outstanding balance of ${order.totalCost - order.amountPaid}`);
-  const payment = await Payment.findOneAndUpdate({ _id: existing._id, status: 'pending' }, { status: 'verified', verifiedBy: req.user._id, verifiedAt: new Date() }, { new: true });
+  const payment = await Payment.findOneAndUpdate({ _id: existing._id, status: 'pending' }, { status: 'verified', verifiedBy: req.user._id, verifiedAt: new Date() }, { returnDocument: 'after' });
   if (!payment) throw conflict('This payment has already been processed');
   await recalcPayments(order);
   await audit(req, 'payment.verify', 'Payment', payment._id, `Verified ${payment.amount} on ${order.orderNumber}`);
@@ -302,7 +302,7 @@ export async function verifyPayment(req, res) {
   ok(res, { payment, order });
 }
 export async function rejectPayment(req, res) {
-  const payment = await Payment.findOneAndUpdate({ _id: req.params.id, status: { $in: ['pending', 'verified'] } }, { status: 'rejected' }, { new: true });
+  const payment = await Payment.findOneAndUpdate({ _id: req.params.id, status: { $in: ['pending', 'verified'] } }, { status: 'rejected' }, { returnDocument: 'after' });
   if (!payment) throw conflict('Payment not found or already rejected');
   const order = await recalcPayments(await findOrder(String(payment.order)));
   await audit(req, 'payment.reject', 'Payment', payment._id, `Rejected/voided ${payment.amount} on ${order.orderNumber}`);
@@ -362,7 +362,7 @@ export async function rescheduleAppointment(req, res) {
   ok(res, { appointment: a });
 }
 export async function setAppointmentNotes(req, res) {
-  const a = await Appointment.findByIdAndUpdate(req.params.id, req.body, { new: true });
+  const a = await Appointment.findByIdAndUpdate(req.params.id, req.body, { returnDocument: 'after' });
   if (!a) throw notFound('Appointment');
   ok(res, { appointment: a });
 }
@@ -421,7 +421,7 @@ export async function createShowcase(req, res) {
   ok(res, { items, item: items[0] }, 201);
 }
 export async function updateShowcase(req, res) {
-  const item = await Showcase.findByIdAndUpdate(req.params.id, req.body, { new: true });
+  const item = await Showcase.findByIdAndUpdate(req.params.id, req.body, { returnDocument: 'after' });
   if (!item) throw notFound('Gallery item');
   await audit(req, 'showcase.update', 'Showcase', item._id, `Edited gallery item "${item.title}"`);
   ok(res, { item });
@@ -440,7 +440,7 @@ export async function createTestimonial(req, res) {
   ok(res, { item }, 201);
 }
 export async function updateTestimonial(req, res) {
-  const item = await Testimonial.findByIdAndUpdate(req.params.id, req.body, { new: true });
+  const item = await Testimonial.findByIdAndUpdate(req.params.id, req.body, { returnDocument: 'after' });
   if (!item) throw notFound('Testimonial');
   await audit(req, 'testimonial.update', 'Testimonial', item._id, `Edited testimonial from ${item.name}`);
   ok(res, { item });
@@ -452,7 +452,7 @@ export async function deleteTestimonial(req, res) {
   ok(res, { message: 'Testimonial deleted' });
 }
 export async function updateSettings(req, res) {
-  const settings = await Settings.findOneAndUpdate({ key: 'site' }, { $set: req.body }, { new: true, upsert: true });
+  const settings = await Settings.findOneAndUpdate({ key: 'site' }, { $set: req.body }, { returnDocument: 'after', upsert: true });
   await audit(req, 'settings.update', 'Settings', settings._id, 'Updated website details', req.body);
   ok(res, { settings });
 }

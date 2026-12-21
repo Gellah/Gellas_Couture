@@ -5,7 +5,7 @@ const Counter = model('Counter', new Schema({ _id: String, seq: { type: Number, 
 export async function nextNumber(prefix) {
   const year = new Date().getFullYear();
   const c = await Counter.findOneAndUpdate(
-    { _id: `${prefix}-${year}` }, { $inc: { seq: 1 } }, { new: true, upsert: true });
+    { _id: `${prefix}-${year}` }, { $inc: { seq: 1 } }, { returnDocument: 'after', upsert: true });
   return `${prefix}-${year}-${String(c.seq).padStart(4, '0')}`;
 }
 export { Counter };
